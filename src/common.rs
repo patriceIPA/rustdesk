@@ -2544,6 +2544,7 @@ fn apply_ipa_settings() {
         let mut hard = config::HARD_SETTINGS.write().unwrap();
         hard.insert("conn-type".to_owned(), "incoming".to_owned()); // réception uniquement
         hard.insert("disable-settings".to_owned(), "Y".to_owned()); // paramètres verrouillés
+        hard.insert("disable-account".to_owned(), "Y".to_owned()); // pas de compte sur les postes clients
     }
     {
         let mut ov = config::OVERWRITE_SETTINGS.write().unwrap();
@@ -2560,6 +2561,8 @@ fn apply_ipa_settings() {
             "allow-command-line-settings-when-settings-disabled".to_owned(),
             "Y".to_owned(),
         );
+        // menu des paramètres réduit à « À propos »
+        b.insert("hide-general-settings".to_owned(), "Y".to_owned());
     }
 }
 
