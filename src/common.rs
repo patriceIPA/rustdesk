@@ -2534,7 +2534,9 @@ fn apply_ipa_settings() {
     {
         let mut ov = config::OVERWRITE_SETTINGS.write().unwrap();
         ov.insert("custom-rendezvous-server".to_owned(), rendezvous.to_owned());
-        ov.insert("relay-server".to_owned(), rendezvous.to_owned());
+        // Le relais (hbbr) écoute sur 21117 : ne jamais reprendre le port d'hbbs (21116).
+        let relay_host = rendezvous.split(':').next().unwrap_or(rendezvous);
+        ov.insert("relay-server".to_owned(), relay_host.to_owned());
         ov.insert("api-server".to_owned(), api.to_owned());
         if !key.is_empty() {
             ov.insert("key".to_owned(), key.to_owned());
