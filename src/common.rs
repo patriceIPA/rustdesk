@@ -2528,7 +2528,7 @@ fn apply_ipa_settings() {
     let api = option_env!("API_SERVER")
         .filter(|s| !s.is_empty())
         .unwrap_or("https://ipasoft.ddns.net:8443");
-    let key = option_env!("RS_PUB_KEY").unwrap_or("");
+    let key = option_env!("RS_PUB_KEY").unwrap_or("").trim();
     // Variante "tech" (postes techniciens) : seul le serveur est imposé.
     let tech = option_env!("IPA_VARIANTE") == Some("tech");
     {
