@@ -2,6 +2,14 @@ name: Flutter Nightly Build
 
 on:
   workflow_dispatch:
+    inputs:
+      variante:
+        description: "client = postes clients (reception seule), tech = postes techniciens"
+        type: choice
+        options:
+          - client
+          - tech
+        default: client
 
 env:
   APP_NAME: "Assistance Technique IPA"
@@ -100,6 +108,7 @@ jobs:
           RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
           API_SERVER: ${{ secrets.API_SERVER }}
+          IPA_VARIANTE: ${{ inputs.variante }}
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
@@ -130,13 +139,13 @@ jobs:
       - name: Upload Windows Client EXE
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rustdesk-client-windows-x64
+          name: rustdesk-${{ inputs.variante }}-windows-x64
           path: ./rustdesk-client-x86_64.exe
           if-no-files-found: error
 
       - name: Upload Windows Client folder (pour Inno Setup)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rustdesk-client-windows-x64-dossier
+          name: rustdesk-${{ inputs.variante }}-windows-x64-dossier
           path: ./rustdesk/
           if-no-files-found: error

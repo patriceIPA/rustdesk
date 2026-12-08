@@ -2526,6 +2526,20 @@ fn apply_ipa_settings() {
         .filter(|s| !s.is_empty())
         .unwrap_or("https://ipasoft.ddns.net:8443");
     let key = option_env!("RS_PUB_KEY").unwrap_or("");
+    // Variante "tech" (postes techniciens) : seul le serveur est imposé.
+    let tech = option_env!("IPA_VARIANTE") == Some("tech");
+    {
+        let mut ov = config::OVERWRITE_SETTINGS.write().unwrap();
+        ov.insert("custom-rendezvous-server".to_owned(), rendezvous.to_owned());
+        ov.insert("relay-server".to_owned(), rendezvous.to_owned());
+        ov.insert("api-server".to_owned(), api.to_owned());
+        if !key.is_empty() {
+            ov.insert("key".to_owned(), key.to_owned());
+        }
+    }
+    if tech {
+        return;
+    }
     {
         let mut hard = config::HARD_SETTINGS.write().unwrap();
         hard.insert("conn-type".to_owned(), "incoming".to_owned()); // réception uniquement
@@ -2538,12 +2552,6 @@ fn apply_ipa_settings() {
             "use-permanent-password".to_owned(),
         );
         ov.insert("approve-mode".to_owned(), "password".to_owned());
-        ov.insert("custom-rendezvous-server".to_owned(), rendezvous.to_owned());
-        ov.insert("relay-server".to_owned(), rendezvous.to_owned());
-        ov.insert("api-server".to_owned(), api.to_owned());
-        if !key.is_empty() {
-            ov.insert("key".to_owned(), key.to_owned());
-        }
     }
     {
         let mut b = config::BUILTIN_SETTINGS.write().unwrap();
