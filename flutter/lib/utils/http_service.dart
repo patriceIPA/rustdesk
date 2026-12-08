@@ -16,6 +16,8 @@ class HttpService {
     dynamic body,
   }) async {
     headers ??= {'Content-Type': 'application/json'};
+    // Messages d'erreur du serveur IPA en français.
+    headers = {...headers, 'Accept-Language': 'fr'};
 
     // Use Rust HTTP implementation for non-web platforms for consistency.
     var useFlutterHttp = (isWeb || kIsWeb);

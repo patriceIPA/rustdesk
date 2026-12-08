@@ -16,7 +16,7 @@ macro_rules! configure_http_client {
     ($builder:expr, $tls_type:expr, $danger_accept_invalid_cert:expr, $Client: ty) => {{
         // https://github.com/rustdesk/rustdesk/issues/11569
         // https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html#method.no_proxy
-        let mut builder = $builder.no_proxy();
+        let mut builder = $builder.no_proxy().default_headers(ipa_default_headers());
 
         match $tls_type {
             TlsType::Plain => {}
@@ -96,6 +96,16 @@ macro_rules! configure_http_client {
 
         client
     }};
+}
+
+// Messages d'erreur du serveur IPA en français.
+fn ipa_default_headers() -> reqwest::header::HeaderMap {
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert(
+        reqwest::header::ACCEPT_LANGUAGE,
+        reqwest::header::HeaderValue::from_static("fr"),
+    );
+    headers
 }
 
 pub fn create_http_client(tls_type: TlsType, danger_accept_invalid_cert: bool) -> SyncClient {
