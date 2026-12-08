@@ -2519,6 +2519,9 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 /// serveur IPA). Les valeurs serveur viennent des secrets GitHub RENDEZVOUS_SERVER,
 /// RS_PUB_KEY et API_SERVER au moment de la compilation, avec des valeurs par défaut.
 fn apply_ipa_settings() {
+    // Nom du programme : service Windows, dossiers de configuration, registre,
+    // exécutable installé (C:\Program Files\AssistanceIPA\AssistanceIPA.exe).
+    *config::APP_NAME.write().unwrap() = "AssistanceIPA".to_owned();
     let rendezvous = option_env!("RENDEZVOUS_SERVER")
         .filter(|s| !s.is_empty())
         .unwrap_or("ipasoft.ddns.net");
