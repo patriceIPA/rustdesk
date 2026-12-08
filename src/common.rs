@@ -2515,7 +2515,48 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Réglages imposés pour "Assistance Technique IPA" (réception seule, mot de passe fixe,
+/// serveur IPA). Les valeurs serveur viennent des secrets GitHub RENDEZVOUS_SERVER,
+/// RS_PUB_KEY et API_SERVER au moment de la compilation, avec des valeurs par défaut.
+fn apply_ipa_settings() {
+    let rendezvous = option_env!("RENDEZVOUS_SERVER")
+        .filter(|s| !s.is_empty())
+        .unwrap_or("ipasoft.ddns.net");
+    let api = option_env!("API_SERVER")
+        .filter(|s| !s.is_empty())
+        .unwrap_or("https://ipasoft.ddns.net:8443");
+    let key = option_env!("RS_PUB_KEY").unwrap_or("");
+    {
+        let mut hard = config::HARD_SETTINGS.write().unwrap();
+        hard.insert("conn-type".to_owned(), "incoming".to_owned()); // réception uniquement
+        hard.insert("disable-settings".to_owned(), "Y".to_owned()); // paramètres verrouillés
+    }
+    {
+        let mut ov = config::OVERWRITE_SETTINGS.write().unwrap();
+        ov.insert(
+            "verification-method".to_owned(),
+            "use-permanent-password".to_owned(),
+        );
+        ov.insert("approve-mode".to_owned(), "password".to_owned());
+        ov.insert("custom-rendezvous-server".to_owned(), rendezvous.to_owned());
+        ov.insert("relay-server".to_owned(), rendezvous.to_owned());
+        ov.insert("api-server".to_owned(), api.to_owned());
+        if !key.is_empty() {
+            ov.insert("key".to_owned(), key.to_owned());
+        }
+    }
+    {
+        let mut b = config::BUILTIN_SETTINGS.write().unwrap();
+        // l'installeur doit pouvoir fixer le mot de passe avec --password
+        b.insert(
+            "allow-command-line-settings-when-settings-disabled".to_owned(),
+            "Y".to_owned(),
+        );
+    }
+}
+
 pub fn load_custom_client() {
+    apply_ipa_settings();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
